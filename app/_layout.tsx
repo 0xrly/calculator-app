@@ -1,24 +1,42 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { View, Text, StatusBar, Platform } from "react-native";
+import React, { useEffect } from "react";
+import { Slot } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+import { SpaceMono_400Regular } from "@expo-google-fonts/space-mono";
+import { globalStyles } from "@/styles/global-styles";
+import * as NavigationBar from "expo-navigation-bar";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+const isAndroid = Platform.OS === "android";
+if (isAndroid) {
+  NavigationBar.setBackgroundColorAsync("black");
+}
+const RootLayout = () => {
+  SplashScreen.preventAutoHideAsync();
+  const [loaded, error] = useFonts({
+    SpaceMono: SpaceMono_400Regular,
+  });
 
-export const unstable_settings = {
-  anchor: '(tabs)',
+  useEffect(() => {
+    if (loaded || error) {
+      SplashScreen.hideAsync();
+    }
+  }, [loaded, error]);
+
+  if (!loaded && !error) {
+    return null;
+  }
+
+  if (loaded) {
+    console.log("Fonts loaded successfully");
+  }
+  return (
+    <View style={globalStyles.background}>
+      <Text>RootLayout</Text>
+      <Slot />
+      <StatusBar barStyle={"light-content"} />
+    </View>
+  );
 };
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
-}
+export default RootLayout;
